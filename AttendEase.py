@@ -1,5 +1,6 @@
-
-request = []
+import json
+with open("requests.json", "r") as file:
+    request = json.load(file)
 
 while True:
 
@@ -10,10 +11,8 @@ while True:
     print("1. Student Panel")
     print("2. Club Incharge Panel")
     print("3. HOD Panel")
-    print("4. Faculty Panel")
-    print("5. Mentor Panel")
-    print("6. Admin Dashboard")
-    print("7. Exit")
+    print("4. Mentor Panel")
+    print("5. Exit")
 
     choice = int(input("Enter your choice: "))
 
@@ -36,7 +35,7 @@ while True:
             club = input("Enter your club name: ")
             event = input("Enter your event name: ")
             event_date = input("Enter event date: ")
-            classes_missed = input("Enter classes missed: ")
+            class_missed=input("Enter subject code for class you have missed ")
 
             request_number = len(request) + 1
             request_id = "AT00" + str(request_number)
@@ -50,12 +49,14 @@ while True:
                 "club": club,
                 "event": event,
                 "event_date": event_date,
-                "classes_missed": classes_missed,
+                "class_missed":class_missed,
                 "request_id": request_id,
                 "status": "submitted"
             }
 
             request.append(student)
+            with open("requests.json", "w") as file:
+                json.dump(request, file, indent=4)
 
             print("\nRequest submitted successfully!")
             print("Your Request ID:", request_id)
@@ -94,13 +95,7 @@ while True:
             for student in request:
 
                 if student["status"] == "submitted":
-
-                    print("--------------------------------")
-                    print("Request ID:", student["request_id"])
-                    print("Student Name:", student["name"])
-                    print("Event:", student["event"])
-                    print("Event Date:", student["event_date"])
-                    print("Classes Missed:", student["classes_missed"])
+                    print(student)
 
             requestID = input("\nEnter Request ID to process: ")
 
@@ -117,6 +112,8 @@ while True:
                     if incharge_choice == 1:
 
                         student["status"] = "ACCEPTED"
+                        with open("requests.json", "w") as file:
+                            json.dump(request, file, indent=4)
                         print("Request accepted successfully!")
 
                     elif incharge_choice == 2:
@@ -124,6 +121,8 @@ while True:
                         reason = input("Enter rejection reason: ")
                         student["status"] = "REJECTED"
                         student["rejection_reason"] = reason
+                        with open("requests.json", "w") as file:
+                            json.dump(request, file, indent=4)
 
                         print("Request rejected!")
 
@@ -167,6 +166,7 @@ while True:
                     elif(choice1==2):
                         print("request rejected")
                         rejection_reason=input("enter rejection reason")
+                        student["rejection_reason"] = rejection_reason
                         student["status"]="HOD_REJECTED"
 
                         
@@ -186,6 +186,8 @@ while True:
             for student in request:
 
                 if(student["status"]=="HOD_APPROVED"):
+                    with open("requests.json", "w") as file:
+                        json.dump(request, file, indent=4)
                     print(student)          
 
         elif(hod_choice==4):
@@ -193,9 +195,98 @@ while True:
             for student in request:
 
                 if((student["status"])=="HOD_REJECTED"):
+                    with open("requests.json", "w") as file:
+                        json.dump(request, file, indent=4)
                     print(student)
         elif(hod_choice==5):
             print("\nReturning  To Main Menu")
+    # MENTOR PANEL
+    elif choice == 4:
+
+        print("\nWELCOME TO MENTOR PANEL")
+        print("1. View Pending Attendance Requests")
+        print("2. Search Request By ID")
+        print("3. View Completed Requests")
+        print("4. Return To Main Menu")
+
+        mentor_choice = int(input("Enter your choice: "))
+
+        # OPTION 1: VIEW PENDING REQUESTS
+        if mentor_choice == 1:
+
+            print("\nPENDING ATTENDANCE REQUESTS")
+
+            found = False
+
+            for student in request:
+
+                if student["status"] == "HOD_APPROVED":
+                    print(student)
+                    found = True
+
+            if found:
+
+                reqid = input("\nEnter Request ID you want to update: ")
+
+                for student in request:
+
+                    if (student["request_id"] == reqid
+                            and student["status"] == "HOD_APPROVED"):
+
+                        print("\nStudent Attendance Updated Successfully!")
+                        student["status"] = "COMPLETED"
+                        with open("requests.json", "w") as file:
+                            json.dump(request, file, indent=4)
+                        break
+
+                else:
+                    print("No matching pending request found.")
+
+            else:
+                print("No pending attendance requests.")
 
 
+        elif mentor_choice == 2:
 
+            print("\nSEARCH REQUEST BY ID")
+
+            reqid = input("Enter Request ID: ")
+
+            for student in request:
+
+                if student["request_id"] == reqid:
+                    print(student)
+                    break
+
+            else:
+                print("Request ID does not exist.")
+
+
+        elif mentor_choice == 3:
+
+            print("\nCOMPLETED REQUESTS")
+
+            found = False
+
+            for student in request:
+
+                if student["status"] == "COMPLETED":
+                    print(student)
+                    found = True
+
+            if not found:
+                print("No completed requests.")
+
+
+        elif mentor_choice == 4:
+
+            print("\nReturning To Main Menu")
+
+        else:
+            print("INVALID CHOICE")
+    elif choice == 5:
+        print("Thank you for using AttendEase!")
+        break
+
+    else:
+        print("INVALID CHOICE")
